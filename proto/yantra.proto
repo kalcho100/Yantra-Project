@@ -1,0 +1,55 @@
+syntax = "proto3";
+package yantra.v1;
+option go_package = "github.com/kaloyanrusev/yantra/gen/yantrav1;yantrav1";
+
+message Job {
+  string id = 1;
+  string queue = 2;
+  string type = 3;
+  bytes payload = 4;
+  int32 priority = 5;
+  string state = 6;
+  int64 run_at_unix_ms = 7;
+  int32 attempts = 8;
+  int32 max_attempts = 9;
+  int64 lease_expires_at_unix_ms = 10;
+  string leased_by = 11;
+  string idempotency_key = 12;
+  string last_error = 13;
+}
+
+message EnqueueRequest {
+  string queue = 1;
+  string type = 2;
+  bytes payload = 3;
+  int32 priority = 4;
+  int32 max_attempts = 5;
+  int64 delay_ms = 6;
+  string idempotency_key = 7;
+}
+message EnqueueResponse { string id = 1; bool created = 2; }
+
+message ClaimRequest {
+  string worker_id = 1;
+  repeated string queues = 2;
+  int32 max = 3;
+  int64 lease_ms = 4;
+}
+
+message AckRequest { string id = 1; }
+message AckResponse {}
+message NackRequest { string id = 1; string error = 2; }
+message NackResponse {}
+message HeartbeatRequest { string id = 1; int64 lease_ms = 2; }
+message HeartbeatResponse { int64 lease_expires_at_unix_ms = 1; }
+message StatsRequest { string queue = 1; }
+message StatsResponse { map<string, int32> counts_by_state = 1; }
+
+service Yantra {
+  rpc Enqueue(EnqueueRequest) returns (EnqueueResponse);
+  rpc Claim(ClaimRequest) returns (stream Job);
+  rpc Ack(AckRequest) returns (AckResponse);
+  rpc Nack(NackRequest) returns (NackResponse);
+  rpc Heartbeat(HeartbeatRequest) returns (HeartbeatResponse);
+  rpc Stats(StatsRequest) returns (StatsResponse);
+}

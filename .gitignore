@@ -1,0 +1,19 @@
+# scratch
+*.db
+*.db-wal
+*.db-shm
+
+# python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+build/
+dist/
+
+# superpowers / SDD working docs
+.superpowers/
+docs/superpowers/
